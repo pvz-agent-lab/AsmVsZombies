@@ -8,6 +8,7 @@
 #endif
 
 #include "avz_asm.h"
+#include "avz_branch.h"
 #include "avz_card.h"
 #include "avz_click.h"
 #include "avz_cob_manager.h"

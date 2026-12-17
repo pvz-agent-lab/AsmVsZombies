@@ -256,6 +256,11 @@ public:
     __ADeprecated() static void* SaveToMemory();
     __ADeprecated() static void LoadFromMemory(void*& p);
     __ADeprecated() static void FreeMemory(void*& p);
+
+private:
+    friend class ALiveCheckpoint;
+    // Borrow a disposable stream header. The caller owns the payload.
+    static void ReadBoardStream(void* p);
 };
 
 #endif

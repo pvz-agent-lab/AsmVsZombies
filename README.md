@@ -1,5 +1,7 @@
 # AsmVsZombies
 
+本分支在 AvZ 2.9.2 与 `lvz/l1-determinism-primitives` 基础上加入实验性的同进程战斗检查点。见 [独立分支测试](tests/branch/README.md) 和 [Linux 在线控制器](https://github.com/pvz-agent-lab/pvz-control)。仅用独立的 EN 1051 测试副本验收。
+
 AvZ (Assembly vs. Zombies) 是一套使用 C++ 语言编写的高精度植物大战僵尸键控框架，理论由 yuchenxi0_0 提出，框架底层由 yuchenxi0_0 实现，和其他框架相似的接口由 vector-wlc 编写。
 
 AvZ 操作精度为理论上的绝对精准，使用这套框架将再也不用担心精度的问题，可在一定程度上减少录制视频次数，有效地完成视频制作。
