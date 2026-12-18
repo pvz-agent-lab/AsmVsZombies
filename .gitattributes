@@ -1,0 +1,6 @@
+/tests/branch/*.sh text eol=lf
+/tests/branch/*.py text eol=lf
+/tests/branch/*.cpp text eol=lf
+/tests/branch/*.inc text eol=lf
+/inc/avz_branch.h text eol=lf
+/src/avz_branch.cpp text eol=lf

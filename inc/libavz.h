@@ -8,6 +8,7 @@
 #endif
 
 #include "avz_asm.h"
+#include "avz_branch.h"
 #include "avz_card.h"
 #include "avz_click.h"
 #include "avz_cob_manager.h"
@@ -17,6 +18,7 @@
 #include "avz_iterator.h"
 #include "avz_memory.h"
 #include "avz_replay.h"
+#include "avz_rng.h"
 #include "avz_script.h"
 #include "avz_seh.h"
 #include "avz_smart.h"

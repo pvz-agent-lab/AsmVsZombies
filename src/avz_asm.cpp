@@ -480,6 +480,11 @@ void AAsm::FreeMemory(void*& p) {
 void AAsm::LoadFromMemory(void*& p) {
     if (!p)
         return;
+    ReadBoardStream(p);
+    FreeMemory(p);
+}
+
+void AAsm::ReadBoardStream(void* p) {
     asm volatile(
         "movl 0x6a9ec0, %%edi;"
         "movl 0x768(%%edi), %%edi;"
@@ -499,7 +504,6 @@ void AAsm::LoadFromMemory(void*& p) {
         :
         : [p] "rm"(p)
         : ASaveAllRegister);
-    FreeMemory(p);
 }
 
 bool AAsm::IsSeedUsable(ASeed* seed) {
