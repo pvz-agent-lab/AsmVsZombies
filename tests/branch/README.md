@@ -8,6 +8,12 @@
 
 只允许从这条已确认、未经后续推进的终局路径恢复。未知结果、失效材料或宿主退出时不能使用。分支身份和原失败记录仍然保留。配套验收见 [pvz-control 的 loss_restore.py](https://github.com/pvz-agent-lab/pvz-control/blob/main/tests/loss_restore.py)。
 
+## 在线 worker 的寿命
+
+`RPC` 模式由 Docker Engine 独立托管。控制端退出不会触发超时销毁。游戏线程完成已接收的有界命令后停在下一处安全边界，等下一条命令。每份回执都带进程实例标识、序号和请求 ID，控制端落盘前保留原始回执。重新接入时，私有文件通道的只读检查返回随机挑战值、实例、边界状态、活动分支、检查点句柄和最后完成的请求。检查本身不会消耗命令序号或推进游戏。
+
+正常结束在线局使用 `pvz session close`。仅停止控制端会保留容器及资源。一次性 ABA / BAB 测试仍在完成后退出，并保留原有的启动器超时清理。仅支持重新接入仍存活的原游戏进程，不支持把句柄迁移至新进程。
+
 ## 复跑
 
 从本仓库根目录在 WSL Linux 运行。依赖 Python 3、Git、Docker 和预先准备好的 `liangyi:local` 镜像。构建脚本使用 i686 MinGW GCC，worker 使用 Wine32、Xvfb、xdotool 和隔离用户档。每次选择不存在的输出目录。

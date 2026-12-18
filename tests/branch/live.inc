@@ -4,9 +4,61 @@
 struct LiveFight {
     int generation = 1, version = 0;
     int serial = 0, nextHandle = 1;
+    char instance[80] {};
+    char requestId[97] = "root";
     std::map<int, std::unique_ptr<ALiveCheckpoint>> checkpoints;
     bool blocked = false;
     AMainObject* terminalBoard = nullptr;
+
+    LiveFight() {
+        FILETIME created, exited, kernel, user;
+        LARGE_INTEGER started;
+        require(GetProcessTimes(GetCurrentProcess(),&created,&exited,&kernel,&user) &&
+                QueryPerformanceCounter(&started),"instance_identity");
+        std::snprintf(instance,sizeof(instance),"%lu-%08lx%08lx-%lld",GetCurrentProcessId(),
+                      created.dwHighDateTime,created.dwLowDateTime,static_cast<long long>(started.QuadPart));
+    }
+
+    // A read-only challenge is answered between commands, including after loss.
+    // It never consumes a command sequence number or replays the previous action.
+    void inspect(const char* nextCommand) {
+        // Claim this challenge before reading it. A second daemon crash must
+        // not let cleanup of an earlier challenge remove the new one.
+        if (std::rename("Z:/out/inspect","Z:/out/inspecting")!=0) return;
+        FILE* in=std::fopen("Z:/out/inspecting","rb");
+        require(in!=nullptr,"inspect_read");
+        // A previous owner may have published the command between the first
+        // poll and the challenge. Drain that command before answering.
+        if (FILE* queued=std::fopen(nextCommand,"rb")) {
+            std::fclose(queued);
+            std::fclose(in);
+            // Keep the newest challenge if the owner changed again.
+            if (std::rename("Z:/out/inspecting","Z:/out/inspect")!=0)
+                std::remove("Z:/out/inspecting");
+            return;
+        }
+        char nonce[33] {};
+        int ok=std::fscanf(in,"%32[0-9a-f]",nonce);
+        std::fclose(in);
+        std::remove("Z:/out/inspecting");
+        if (ok!=1 || std::strlen(nonce)!=32) return;
+        char path[96];
+        std::snprintf(path,sizeof(path),"Z:/out/status-%s",nonce);
+        FILE* f=trace("Z:/out/status.tmp");
+        if (!blocked || terminalBoard) record(f,0,"inspect");
+        std::fprintf(f,"{\"nonce\":\"%s\",\"instance\":\"%s\",\"last_request\":\"%s\","
+                       "\"seq\":%d,\"generation\":%d,\"version\":%d,\"branch\":\"b%d\","
+                       "\"blocked\":%s,\"handles\":[",nonce,instance,requestId,serial-1,generation,
+                       version,generation-1,blocked?"true":"false");
+        bool comma=false;
+        for (const auto& cp:checkpoints) {
+            std::fprintf(f,"%s%d",comma?",":"",cp.first);
+            comma=true;
+        }
+        std::fputs("]}\n",f);
+        require(!std::ferror(f) && !std::fclose(f),"status_write");
+        require(std::rename("Z:/out/status.tmp",path)==0,"status_publish");
+    }
 
     APlant* find(int r, int c, int type) {
         auto* b = AGetMainObject();
@@ -129,7 +181,8 @@ struct LiveFight {
 
         if (!blocked && !steps) record(f,0,op);
         const auto elapsed=std::chrono::duration_cast<std::chrono::microseconds>(Clock::now()-start).count();
-        std::fprintf(f,"{\"seq\":%d,\"code\":\"%s\",\"generation\":%d,\"version\":%d,"
+        std::fprintf(f,"{\"instance\":\"%s\",\"request_id\":\"%s\",",instance,requestId);
+        std::fprintf(f,"\"seq\":%d,\"code\":\"%s\",\"generation\":%d,\"version\":%d,"
             "\"executed_ticks\":%d,\"handle\":%d,\"bytes\":%zu,\"worker_us\":%lld,"
             "\"blocked\":%s,\"ui\":%d}\n",serial,code,generation,version,steps,handle,bytes,
             static_cast<long long>(elapsed),blocked?"true":"false",AGetPvzBase()->GameUi());
@@ -147,12 +200,17 @@ void live() {
         char file[96];
         std::snprintf(file,sizeof(file),"Z:/out/request-%d",fight.serial);
         FILE* in=nullptr;
-        while (!(in=std::fopen(file,"rb"))) Sleep(5);
+        int polls=0;
+        while (!(in=std::fopen(file,"rb"))) {
+            if ((polls++ % 10)==0) fight.inspect(file);
+            Sleep(5);
+        }
         char op[24] {};
         int serial,g,v,tick,x,y,z;
-        int n=std::fscanf(in,"%d %23s %d %d %d %d %d %d",&serial,op,&g,&v,&tick,&x,&y,&z);
+        int n=std::fscanf(in,"%d %23s %d %d %d %d %d %d %96[A-Za-z0-9_.-]",
+                          &serial,op,&g,&v,&tick,&x,&y,&z,fight.requestId);
         std::fclose(in);
-        require(n==8 && serial==fight.serial,"bad_request");
+        require(n==9 && serial==fight.serial,"bad_request");
         if (!std::strcmp(op,"close")) break;
         fight.answer(op,g,v,tick,x,y,z);
     }

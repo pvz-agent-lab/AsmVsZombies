@@ -57,13 +57,8 @@ done
 live=0
 if [[ "$5" == RPC ]]; then live=1; fi
 for ((i=0; i<520 || live; i++)); do
-    if (( live && i % 100 == 0 )); then
-        # This heartbeat belongs to the daemon, not its short-lived clients.
-        if (( $(date +%s) - $(stat -c %Y /out/owner) > 90 )); then
-            echo 'Control daemon heartbeat lost' >&2
-            exit 1
-        fi
-    fi
+    # RPC lifetime belongs to this container. A daemon may be absent indefinitely.
+    # One-shot fixtures still have the bounded wait above and a launcher timeout.
     if test -s /out/finished; then
         cat /out/probe.log
         grep -q '^completed[[:space:]]*$' /out/finished
