@@ -1,6 +1,6 @@
 # AsmVsZombies
 
-本分支在 AvZ 2.9.2 与 `lvz/l1-determinism-primitives` 基础上加入实验性的同进程战斗检查点。见 [独立分支测试](tests/branch/README.md) 和 [Linux 在线控制器](https://github.com/pvz-agent-lab/pvz-control)。仅用独立的 EN 1051 测试副本验收。
+本分支在 AvZ 2.9.2 与 `lvz/l1-determinism-primitives` 基础上加入实验性的同进程战斗检查点。见 [独立分支测试](tests/branch/README.md) 和 [PvZ API](https://github.com/pvz-agent-lab/pvz-api)。AvZ 为 C++ 脚本提供游戏内接口。此 fork 为外部控制补充确定性推进、检查点和私有桥接。PvZ API 的会话控制器负责写权限和请求历史，CLI 与 Python SDK 分别连接控制器。仅用独立的 EN 1051 测试副本验收。
 
 AvZ (Assembly vs. Zombies) 是一套使用 C++ 语言编写的高精度植物大战僵尸键控框架，理论由 yuchenxi0_0 提出，框架底层由 yuchenxi0_0 实现，和其他框架相似的接口由 vector-wlc 编写。
 

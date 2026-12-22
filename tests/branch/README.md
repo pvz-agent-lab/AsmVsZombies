@@ -6,7 +6,7 @@
 
 普通 `Restore()` 只在战斗中使用。在线夹具在单次更新实际进入 `ZOMBIES_WON` 且仍持有原棋盘时，写出终局边界，停止继续更新。由原游戏线程调用 `RestoreAfterLoss`，核对宿主、场景、终局棋盘和 UI，切回战斗并从快照重新建立棋盘、随机流、分配键和时钟。控制器在新代次核对状态投影后才发布父位置。
 
-只允许从这条已确认、未经后续推进的终局路径恢复。未知结果、失效材料或宿主退出时不能使用。分支身份和原失败记录仍然保留。配套验收见 [pvz-control 的 loss_restore.py](https://github.com/pvz-agent-lab/pvz-control/blob/main/tests/loss_restore.py)。
+只允许从这条已确认、未经后续推进的终局路径恢复。未知结果、失效材料或宿主退出时不能使用。分支身份和原失败记录仍然保留。配套验收见 [pvz-api 的 loss_restore.py](https://github.com/pvz-agent-lab/pvz-api/blob/main/tests/loss_restore.py)。
 
 ## 在线 worker 的寿命
 
