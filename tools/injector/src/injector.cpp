@@ -1,8 +1,9 @@
 #include "injector.h"
 
-#include <TlHelp32.h>
-#include <Windows.h>
+#include <tlhelp32.h>
+#include <windows.h>
 #include <array>
+#include <cmath>
 #include <direct.h>
 #include <filesystem>
 #include <iostream>

@@ -1,5 +1,7 @@
 # 补丁差异表：`lvz/l1` 分支与旧仓 overlay
 
+> 本文记录 llm-vs-zombies（LVZ）时期的工作。文中的仓库归属、版本锁定和验证结果仅适用于当时的版本。当前维护信息见 [pvz-agent-lab/AsmVsZombies](../../README.md)。
+
 本表逐项登记两处现有差异，并把仍留在 env 的 L1 知识单独列出。归属判据见 [ADR-0001](adr-0001-l1-ownership.md)（Proposed，合并后生效）；pin、守卫哈希与升级流程见 [upstream-and-pins.md](upstream-and-pins.md)；链接可复查不等于语义验证，边界见该文 §9。
 
 固定基线（完整 SHA 永久链接）：
@@ -45,7 +47,7 @@
 
 ### F1 游戏 RNG 状态读写原语
 
-- 位置：[`inc/avz_rng.h`](https://github.com/pvz-agent-lab/avz/blob/e266e18aa447b2732113ff994aa81f32b70d2214/inc/avz_rng.h)（新，93 行）、[`src/avz_rng.cpp`](https://github.com/pvz-agent-lab/avz/blob/e266e18aa447b2732113ff994aa81f32b70d2214/src/avz_rng.cpp)（新，104 行）。
+- 位置：[`inc/avz_rng.h`](https://github.com/pvz-agent-lab/AsmVsZombies/blob/e266e18aa447b2732113ff994aa81f32b70d2214/inc/avz_rng.h)（新，93 行）、[`src/avz_rng.cpp`](https://github.com/pvz-agent-lab/AsmVsZombies/blob/e266e18aa447b2732113ff994aa81f32b70d2214/src/avz_rng.cpp)（新，104 行）。
 - 内容：全局 MT19937 实例 `0x75a910` 的 624 个状态字 + 游标 `+0x9c0` 读写（`AGetMTRand` / `AWriteMTRand`，`AMTRand::INSTANCE/CURSOR_OFFSET/WORD_COUNT`）；引擎静态 CRT `rand`/`srand` 的每线程状态（`AEngineCrtRand::GETPTD = 0x628a3d`，`STATE_OFFSET = 0x14`，`AGetEngineCrtRand` / `AWriteEngineCrtRand`）；MT 构造函数/跳板/全局初始化器/4 个构造点常量（`0x5a98d0`、`0x5a9890`、`0x5a98a0`、`0x5a9930`、`0x40a7ea/0x4256b7/0x426a42/0x484173`）；`ARel32CallTarget()` 与 `AIsRngLayoutValid()` 布局自检。
 - 理由：引擎随机流不随存档往返；"怎么读写这个游戏的某个量"属通用访问原语（#72 原则、ADR-0001）。上游 `c42676c` 源码树（`.h`/`.cpp`）检索 `MTRand` / `0x75a910` / `_getptd` 无命中（本治理任务复核）。
 - 归属：fork（通用访问原语 + 版本适配常量）。
@@ -56,7 +58,7 @@
 
 ### F2 App 时钟/更新计数写原语
 
-- 位置：[`inc/avz_pvz_struct.h`](https://github.com/pvz-agent-lab/avz/blob/e266e18aa447b2732113ff994aa81f32b70d2214/inc/avz_pvz_struct.h#L172-L188)（修改）。
+- 位置：[`inc/avz_pvz_struct.h`](https://github.com/pvz-agent-lab/AsmVsZombies/blob/e266e18aa447b2732113ff994aa81f32b70d2214/inc/avz_pvz_struct.h#L172-L188)（修改）。
 - 内容：新增 `AppUpdateCount()`（`LawnApp + 0x484`，候选反编译 `mUpdateCount`）、`WriteMjClock(int)` / `WriteAppUpdateCount(int)`：写入后返回实际读回值，调用方不能假设写入生效。
 - 理由：`MjClock()` 已存在但 App 更新计数缺失；两个计数可能在建局前被对齐，读写原语属通用访问原语。反汇编依据：写点 `0x4526e6`（mj clock）、`0x44ec2a`（构造函数置零）、读点 `0x54ec60`。
 - 归属：fork（通用访问原语）。
@@ -67,7 +69,7 @@
 
 ### F3 总头文件包含
 
-- 位置：[`inc/libavz.h`](https://github.com/pvz-agent-lab/avz/blob/e266e18aa447b2732113ff994aa81f32b70d2214/inc/libavz.h#L20)（+1 行）。
+- 位置：[`inc/libavz.h`](https://github.com/pvz-agent-lab/AsmVsZombies/blob/e266e18aa447b2732113ff994aa81f32b70d2214/inc/libavz.h#L20)（+1 行）。
 - 理由：让 `avz_rng.h` 随总头文件可用。
 - 归属：fork。现状：fork 已建；已审查消费方未采用。
 - 已有验证：无独立验证（单行 include，随 F1 的构建/自检一起编译）。缺失：无。
@@ -75,7 +77,7 @@
 
 ### F4 fork 离线自检
 
-- 位置：[`tests/avz_fork_selfcheck.cpp`](https://github.com/pvz-agent-lab/avz/blob/e266e18aa447b2732113ff994aa81f32b70d2214/tests/avz_fork_selfcheck.cpp)（新，308 行）。
+- 位置：[`tests/avz_fork_selfcheck.cpp`](https://github.com/pvz-agent-lab/AsmVsZombies/blob/e266e18aa447b2732113ff994aa81f32b70d2214/tests/avz_fork_selfcheck.cpp)（新，308 行）。
 - 理由：这些地址只对 1.0.0.1051 英文版成立，常量必须有出处、可复核；分支说明明确该文件属 fork 验证材料、不打算混进上游补丁。
 - 已有验证（历史记录）：见 F1（`e266e18` 分支记录）。
 - 缺失验证：本治理任务未复跑（非历史未做）；无 CI 接线。
@@ -83,7 +85,7 @@
 
 ### F5 fork 说明文档
 
-- 位置：[`LVZ-FORK-NOTES.md`](https://github.com/pvz-agent-lab/avz/blob/e266e18aa447b2732113ff994aa81f32b70d2214/LVZ-FORK-NOTES.md)（新，116 行）。
+- 位置：[`LVZ-FORK-NOTES.md`](https://github.com/pvz-agent-lab/AsmVsZombies/blob/e266e18aa447b2732113ff994aa81f32b70d2214/LVZ-FORK-NOTES.md)（新，116 行）。
 - 内容：基线、归属原则、F1–F4 差异表、地址证据、验证方式、未做事项。
 - 已知过时点（不影响分支内容）：文中“overlay 哈希守卫只看四个文件 / 4 处 `string(REPLACE)`”写于 2026-09-23/24 分支提交时点；此后旧仓在 #88（`avz_coroutine.cpp`）与 #84（`avz_cob_manager.cpp`）各加了 overlay，当前守卫是 6 个文件。后续同步时更新（见 [upstream-and-pins.md](upstream-and-pins.md) §8）。
 - 归属：fork（文档）。现状：fork 已建；已审查消费方未采用。

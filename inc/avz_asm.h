@@ -120,6 +120,8 @@ public:
     static void MakePvzString(const char* str, void* strObj);
     static void FreePvzString(void* strObj);
     static void MakeNewBoard();
+    // Raw game serializer for a pre-selection board, before any zombie spawns.
+    static void SaveBoardFile(const std::string& file);
     static void LoadGame(const std::string& file);
     static void SaveGame(const std::string& file);
 

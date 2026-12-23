@@ -1,0 +1,16 @@
+{
+  "avz_revision": "cc2feb7b89025442ccb6d403a5e7e358c62705c7",
+  "architecture": "i686",
+  "game": "EN-1051",
+  "compiler": "i686-w64-mingw32-g++-posix (GCC) 14-posix",
+  "selfcheck": "passed",
+  "checks": 31,
+  "sha256": {
+    "asm.o": "89883be78ae92d0351b5d1ed36ef4ee0ca28c0b44b243692a36c86a7f70537b1",
+    "branch.o": "87a2c6b027d8c1ddcb7063aa36c7f553a089142893564ef6e2bfb657b1df7428",
+    "checkpoint.o": "74132f14b910140e44abbb8a2c9acaf2357f5aa898228c854d7765fdb9beca7f",
+    "injector.exe": "7aae4df0d2ede7f34dd98ba02d7e6ed75f391cf39e18f378fa3a407a43cd08e7",
+    "rng.o": "7b600556120414680763846325ffce638241fdd67569cccf7a1e106196b9361b",
+    "selfcheck.exe": "c26648ac59f3d0bbdbae6a639a7fafbcfa52a040f31ad20f8aa95fb34a2839ba"
+  }
+}

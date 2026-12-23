@@ -3,14 +3,17 @@ import argparse
 import concurrent.futures
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import uuid
 
 REPO = Path(__file__).resolve().parents[2]
-IMAGE = 'liangyi:local'
+IMAGE = os.getenv('PVZ_IMAGE', 'pvz-worker-wine:local')
 PROFILE = '952094b4692b32b00430ced621b76271753cbec731d6d395c812046551f7120e'
 FLAGS = ['docker', 'run', '--pull=never', '--rm', '--network', 'none',
+         '--user', f'{os.getuid()}:{os.getgid()}', '--env', 'HOME=/tmp/pvz',
+         '--env', 'USER=game', '--env', 'LOGNAME=game',
          '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--shm-size', '256m']
 
 
@@ -60,9 +63,10 @@ def main():
     binaries = out / 'bin'
     binaries.mkdir()
     image = subprocess.check_output(['docker','image','inspect',IMAGE,'--format','{{.Id}}'],text=True).strip()
+    revision = subprocess.check_output(['git','-C',str(REPO),'rev-parse','HEAD'],text=True).strip()
     with (out / 'build.log').open('wb') as log:
         subprocess.run([*FLAGS, '-v', f'{REPO}:/repo:ro', '-v', f'{binaries}:/out',
-                        image,'bash','/repo/tests/branch/build.sh'],check=True,stdout=log,stderr=subprocess.STDOUT)
+                        image,'bash','/repo/tests/branch/build.sh', revision],check=True,stdout=log,stderr=subprocess.STDOUT)
     schedule = args.base == 'ice-doom-v2'
     config = [args.seed,args.prefix,args.horizon,int(schedule)]
     actions = ([{'event':'ice_1_4','at':200}, {'event':'doom_5_5','at':700}]
@@ -70,13 +74,12 @@ def main():
     sources = [*REPO.glob('inc/*.h'), *REPO.glob('src/avz_*.cpp'),
                *REPO.glob('tools/injector/src/*.*'), *[p for p in REPO.glob('tests/branch/*.*')
                                                       if p.suffix in ('.sh','.py','.cpp','.inc')],
-               REPO / 'tests/avz_fork_selfcheck.cpp']
+               REPO / 'tools/en1051/build.sh', REPO / 'tools/en1051/selfcheck.cpp']
     meta = dict(seed=args.seed,prefix=args.prefix,horizon=args.horizon,
                 profile=PROFILE,image=image,base={'version':args.base,'actions':actions},
                 fp_profile='masked-clear-v1',
                 B={'action':'puff','row':5,'column':7,'at':0},
-                git_base=subprocess.check_output(['git','-c',f'safe.directory={REPO}',
-                                                  '-C',str(REPO),'rev-parse','HEAD'],text=True).strip(),
+                git_base=revision,
                 sources={str(p.relative_to(REPO)):digest(p) for p in sorted(sources)},
                 binaries={p.name:digest(p) for p in binaries.iterdir()})
     (out / 'run.json').write_text(json.dumps(meta, indent=2)+'\n')

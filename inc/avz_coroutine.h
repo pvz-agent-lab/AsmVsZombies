@@ -3,6 +3,7 @@
 
 #include "avz_state_hook.h"
 #include <coroutine>
+#include <memory>
 #include <unordered_set>
 
 class __ACoHandleManager : public AOrderedExitFightHook<-10> {

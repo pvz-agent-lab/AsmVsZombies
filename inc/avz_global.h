@@ -4,7 +4,7 @@
 #include "avz_exception.h"
 #include "avz_pvz_struct.h"
 #include "avz_types.h"
-#include <Windows.h>
+#include <windows.h>
 #include <algorithm>
 #include <map>
 #include <random>

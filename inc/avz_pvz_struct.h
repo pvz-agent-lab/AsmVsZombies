@@ -2,7 +2,7 @@
 #define __AVZ_PVZ_STRUCT_H__
 
 #include "avz_types.h"
-#include <Windows.h>
+#include <windows.h>
 #include <cstdint>
 #include <type_traits>
 

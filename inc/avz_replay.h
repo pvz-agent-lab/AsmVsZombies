@@ -4,6 +4,7 @@
 #include "avz_tick_runner.h"
 #include <algorithm>
 #include <atomic>
+#include <condition_variable>
 #include <map>
 #include <mutex>
 #include <thread>
