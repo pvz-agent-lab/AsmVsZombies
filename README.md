@@ -10,7 +10,7 @@ AvZ 操作精度为理论上的绝对精准，使用这套框架将再也不用�
 
 ## 仓库来源
 
-原始上游为 [vector-wlc/AsmVsZombies](https://github.com/vector-wlc/AsmVsZombies)。组织仓从 [guajun/AsmVsZombies](https://github.com/guajun/AsmVsZombies) 派生，沿用了 llm-vs-zombies（LVZ）时期的 RNG 和时钟补丁。早期补丁与版本记录见 [LVZ 历史文档](docs/lvz/README.md)。
+本仓库直接 fork 自 [vector-wlc/AsmVsZombies](https://github.com/vector-wlc/AsmVsZombies)。[旧组织仓](https://github.com/pvz-agent-lab/avz-legacy) 从 [guajun/AsmVsZombies](https://github.com/guajun/AsmVsZombies) 派生，沿用了 llm-vs-zombies（LVZ）时期的 RNG 和时钟补丁。早期补丁与版本记录见 [LVZ 历史文档](docs/lvz/README.md)。
 
 ## 使用
 

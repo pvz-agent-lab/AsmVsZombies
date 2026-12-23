@@ -4,7 +4,7 @@
 
 以下记录对应当时的治理任务，背景见
 
-- [pvz-agent-lab/avz#1](https://github.com/pvz-agent-lab/avz/issues/1)（薄 fork 治理：接续既有 AvZ 补丁、上游差异表与版本锁定）
+- [pvz-agent-lab/avz-legacy#1](https://github.com/pvz-agent-lab/avz-legacy/issues/1)（薄 fork 治理：接续既有 AvZ 补丁、上游差异表与版本锁定）
 - 旧仓 [guajun/llm-vs-zombies#101](https://github.com/guajun/llm-vs-zombies/issues/101) 中关于 [#72](https://github.com/guajun/llm-vs-zombies/issues/72) 归属项的整改要求
 - 架构背景 [guajun/llm-vs-zombies#72](https://github.com/guajun/llm-vs-zombies/issues/72)
 
