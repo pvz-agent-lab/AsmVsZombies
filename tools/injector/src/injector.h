@@ -1,6 +1,7 @@
 #pragma once
 
-#include <Windows.h>
+#include <windows.h>
+#include <cstdint>
 #include <initializer_list>
 #include <string>
 #include <vector>
