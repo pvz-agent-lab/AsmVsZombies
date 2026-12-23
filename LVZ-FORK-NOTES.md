@@ -1,6 +1,8 @@
-# LVZ fork 说明
+# LVZ 个人 fork 说明（历史记录）
 
-本仓库是 [`vector-wlc/AsmVsZombies`](https://github.com/vector-wlc/AsmVsZombies) 的个人 fork，由
+> 本文记录 llm-vs-zombies（LVZ）时期的工作。文中的仓库归属、版本锁定和验证结果仅适用于当时的版本。当前维护信息见 [pvz-agent-lab/avz](README.md)。
+
+当时的个人仓库是 [`vector-wlc/AsmVsZombies`](https://github.com/vector-wlc/AsmVsZombies) 的个人 fork，由
 [llm-vs-zombies](https://github.com/guajun/llm-vs-zombies) 维护，供该项目在「游戏内存 / RNG / 时钟原语」这一层使用。
 上游与本 fork 都是 GPL-3.0，许可无冲突。基线提交：
 `c42676c269b5b482a1eb9203a5b979e9d8a2a5c7`（上游 release 2.9.2）。

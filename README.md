@@ -1,6 +1,6 @@
 # AsmVsZombies
 
-本分支在 AvZ 2.9.2 与 `lvz/l1-determinism-primitives` 基础上加入实验性的同进程战斗检查点。见 [独立分支测试](tests/branch/README.md) 和 [PvZ API](https://github.com/pvz-agent-lab/pvz-api)。AvZ 为 C++ 脚本提供游戏内接口。此 fork 为外部控制补充确定性推进、检查点和私有桥接。PvZ API 的会话控制器负责写权限和请求历史，CLI 与 Python SDK 分别连接控制器。仅用独立的 EN 1051 测试副本验收。
+[pvz-agent-lab/avz](https://github.com/pvz-agent-lab/avz) 由 pvz-agent-lab 维护。我们在 AvZ 2.9.2 的基础上为 [PvZ API](https://github.com/pvz-agent-lab/pvz-api) 提供确定性推进、实验性的同进程战斗检查点和私有桥接接口。PvZ API 的会话控制器负责写权限和请求历史，CLI 与 Python SDK 分别连接控制器。验收仅覆盖独立的 EN 1051 测试副本，详见[分支测试](tests/branch/README.md)。
 
 AvZ (Assembly vs. Zombies) 是一套使用 C++ 语言编写的高精度植物大战僵尸键控框架，理论由 yuchenxi0_0 提出，框架底层由 yuchenxi0_0 实现，和其他框架相似的接口由 vector-wlc 编写。
 
@@ -8,9 +8,9 @@ AvZ 操作精度为理论上的绝对精准，使用这套框架将再也不用�
 
 本项目使用 [VSCode](https://code.visualstudio.com/) + LLVM-MinGW 进行代码编辑、编译和注入。
 
-> 组织维护说明：本仓库 `pvz-agent-lab/avz` 是上游的薄 fork。上游来源、版本 pin、补丁差异表与 L1 归属决策见 [`docs/lvz/`](docs/lvz/README.md)；本 README 与 `LICENSE` 保持上游原文，治理文档不改动上游内容。
+## 仓库来源
 
-> 注：上游 `.gitignore` 忽略 `/docs/`，本目录文件以 `git add -f` 强制跟踪；新增文件同样需要 `-f`（见 [`docs/lvz/upstream-and-pins.md`](docs/lvz/upstream-and-pins.md) §3、§8）。
+原始上游为 [vector-wlc/AsmVsZombies](https://github.com/vector-wlc/AsmVsZombies)。组织仓从 [guajun/AsmVsZombies](https://github.com/guajun/AsmVsZombies) 派生，沿用了 llm-vs-zombies（LVZ）时期的 RNG 和时钟补丁。早期补丁与版本记录见 [LVZ 历史文档](docs/lvz/README.md)。
 
 ## 使用
 

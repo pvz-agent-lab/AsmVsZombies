@@ -1,5 +1,7 @@
 # 补丁差异表：`lvz/l1` 分支与旧仓 overlay
 
+> 本文记录 llm-vs-zombies（LVZ）时期的工作。文中的仓库归属、版本锁定和验证结果仅适用于当时的版本。当前维护信息见 [pvz-agent-lab/avz](../../README.md)。
+
 本表逐项登记两处现有差异，并把仍留在 env 的 L1 知识单独列出。归属判据见 [ADR-0001](adr-0001-l1-ownership.md)（Proposed，合并后生效）；pin、守卫哈希与升级流程见 [upstream-and-pins.md](upstream-and-pins.md)；链接可复查不等于语义验证，边界见该文 §9。
 
 固定基线（完整 SHA 永久链接）：
