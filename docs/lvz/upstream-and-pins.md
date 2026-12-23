@@ -1,5 +1,7 @@
 # 上游来源、版本 pin 与同步约定
 
+> 本文记录 llm-vs-zombies（LVZ）时期的工作。文中的仓库归属、版本锁定和验证结果仅适用于当时的版本。当前维护信息见 [pvz-agent-lab/AsmVsZombies](../../README.md)。
+
 适用范围：`pvz-agent-lab/avz` 及其消费方（`pvz-agent-lab/pvz-env`、`guajun/llm-vs-zombies` 等）。
 本文件只记录治理事实与流程，不改变任何 pin，也不代表任何迁移已经执行。
 

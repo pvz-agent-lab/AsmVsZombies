@@ -1,8 +1,10 @@
 # ADR-0001: L1 归属边界——通用原语归薄 fork，环境政策归 env，公共合同归 core
 
+> 本文记录 llm-vs-zombies（LVZ）时期的工作。文中的仓库归属、版本锁定和验证结果仅适用于当时的版本。当前维护信息见 [pvz-agent-lab/AsmVsZombies](../../README.md)。
+
 - 状态：**Proposed**（2026-09-26 提出；按本仓合并流程，本 PR 合并后才作为 Accepted 生效。合并前只作为可评审提案，不改变任何已合入代码或既有归属）
 - 范围：`pvz-agent-lab/*` 各仓与旧仓 `guajun/llm-vs-zombies` 的迁移、新功能归属
-- 背景来源：[guajun/llm-vs-zombies#72](https://github.com/guajun/llm-vs-zombies/issues/72)（原归属原则）、[#101](https://github.com/guajun/llm-vs-zombies/issues/101)（P2 整改项）、[#102](https://github.com/guajun/llm-vs-zombies/issues/102)（四仓职责与依赖方向）、[pvz-agent-lab/avz#1](https://github.com/pvz-agent-lab/avz/issues/1)
+- 背景来源：[guajun/llm-vs-zombies#72](https://github.com/guajun/llm-vs-zombies/issues/72)（原归属原则）、[#101](https://github.com/guajun/llm-vs-zombies/issues/101)（P2 整改项）、[#102](https://github.com/guajun/llm-vs-zombies/issues/102)（四仓职责与依赖方向）、[pvz-agent-lab/avz-legacy#1](https://github.com/pvz-agent-lab/avz-legacy/issues/1)
 - 现状盘点：[patch-registry.md](patch-registry.md)；pin 与流程：[upstream-and-pins.md](upstream-and-pins.md)
 
 ## 背景

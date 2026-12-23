@@ -1,8 +1,10 @@
-# LVZ 薄 fork 治理
+# LVZ 历史文档
 
-本目录是 `pvz-agent-lab/avz` 的组织治理入口，落实：
+> 本文记录 llm-vs-zombies（LVZ）时期的工作。文中的仓库归属、版本锁定和验证结果仅适用于当时的版本。当前维护信息见 [pvz-agent-lab/AsmVsZombies](../../README.md)。
 
-- [pvz-agent-lab/avz#1](https://github.com/pvz-agent-lab/avz/issues/1)（薄 fork 治理：接续既有 AvZ 补丁、上游差异表与版本锁定）
+以下记录对应当时的治理任务，背景见
+
+- [pvz-agent-lab/avz-legacy#1](https://github.com/pvz-agent-lab/avz-legacy/issues/1)（薄 fork 治理：接续既有 AvZ 补丁、上游差异表与版本锁定）
 - 旧仓 [guajun/llm-vs-zombies#101](https://github.com/guajun/llm-vs-zombies/issues/101) 中关于 [#72](https://github.com/guajun/llm-vs-zombies/issues/72) 归属项的整改要求
 - 架构背景 [guajun/llm-vs-zombies#72](https://github.com/guajun/llm-vs-zombies/issues/72)
 
