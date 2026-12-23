@@ -113,6 +113,7 @@ public:
     static void KillZombie(AZombie* zombie);
     static void RemoveZombie(AZombie* zombie);
 
+    static void CollectItem(AItem* item);
     static bool IsSeedUsable(ASeed* seed);
     static int GetSeedSunVal(int type, int iType);
     static void UpdateMousePos();

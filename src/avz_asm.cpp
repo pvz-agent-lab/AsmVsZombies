@@ -510,6 +510,13 @@ void AAsm::ReadBoardStream(void* p) {
         : ASaveAllRegister);
 }
 
+// EN 1051 Coin::Collect. Call on the game thread with a validated live
+// item. The game owns flight, credit and removal, even for stacked items.
+void AAsm::CollectItem(AItem* item) {
+    using Collect = void(__attribute__((thiscall)) *)(AItem*);
+    reinterpret_cast<Collect>(0x432060)(item);
+}
+
 bool AAsm::IsSeedUsable(ASeed* seed) {
     bool ret;
     asm volatile(
