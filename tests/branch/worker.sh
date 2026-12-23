@@ -5,6 +5,7 @@ test -e /.dockerenv
 export DISPLAY=:85 WINEARCH=win32 WINEPREFIX=/tmp/avz-prefix WINEDEBUG=-all WINEDLLOVERRIDES='mscoree,mshtml='
 Xvfb :85 -screen 0 1024x768x24 -nolisten tcp >/tmp/display.log 2>&1 &
 mkdir /tmp/pvz
+mkdir -p "$WINEPREFIX"
 cd /tmp/pvz
 mkdir bin userdata
 cp /pkg/{libavz.dll,injector.exe,selfcheck.exe} bin/
@@ -54,11 +55,7 @@ for i in {1..50}; do
     xdotool mousemove 405 548 click 1 mousemove 840 650
     sleep .4
 done
-live=0
-if [[ "$5" == RPC ]]; then live=1; fi
-for ((i=0; i<520 || live; i++)); do
-    # RPC lifetime belongs to this container. A daemon may be absent indefinitely.
-    # One-shot fixtures still have the bounded wait above and a launcher timeout.
+for ((i=0; i<520; i++)); do
     if test -s /out/finished; then
         cat /out/probe.log
         grep -q '^completed[[:space:]]*$' /out/finished

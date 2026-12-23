@@ -7,8 +7,6 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <map>
-#include <memory>
 
 namespace {
 using Clock = std::chrono::steady_clock;
@@ -170,7 +168,6 @@ FILE* trace(const char* path) {
     require(f!=nullptr,"open_trace");
     return f;
 }
-#include "live.inc"
 
 void experiment() {
     auto* app=AGetPvzBase();
@@ -191,10 +188,6 @@ void experiment() {
     std::fputs("event,index,x87_flags,mxcsr_flags\nprefix,0,0,0\n",fpLog);
     auto* list=trace("Z:/out/waves.bin");
     require(std::fwrite(b->ZombieList(),sizeof(uint32_t),1000,list)==1000 && !std::fclose(list),"wave_io");
-    if (!std::strcmp(order,"RPC")) {
-        live();
-        return;
-    }
     auto* start=trace("Z:/out/prefix.jsonl");
     record(start,0,"root");
     runUpdates(start,prefix);
@@ -268,8 +261,7 @@ extern "C" void __cdecl branchStep() {
         auto* f=std::fopen("config.txt","r");
         int schedule=-1;
         require(f && std::fscanf(f,"%u%d%d%d%3s",&seed,&prefix,&horizon,&schedule,order)==5,"config");
-        require((schedule==0 || schedule==1) && (!std::strcmp(order,"ABA") || !std::strcmp(order,"BAB")
-            || (schedule==0 && !std::strcmp(order,"RPC"))),"config_values");
+        require((schedule==0 || schedule==1) && (!std::strcmp(order,"ABA") || !std::strcmp(order,"BAB")),"config_values");
         scheduledBase=schedule;
         std::fclose(f);
         require(AIsRngLayoutValid(),"rng_layout");

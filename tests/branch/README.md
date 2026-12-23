@@ -2,21 +2,11 @@
 
 只在游戏线程、稳定战斗边界、隔离副本上使用。`ALiveCheckpoint` 是同进程实验原语。不能把实例序列化给另一个 worker。它不保存任意用户回调、AvZ 任务队列、外部策略状态或运行中脚本。恢复失败后丢弃该执行实例。在线模式由后端与游戏线程共同验证 generation。
 
-## 受控判负后的恢复
-
-普通 `Restore()` 只在战斗中使用。在线夹具在单次更新实际进入 `ZOMBIES_WON` 且仍持有原棋盘时，写出终局边界，停止继续更新。由原游戏线程调用 `RestoreAfterLoss`，核对宿主、场景、终局棋盘和 UI，切回战斗并从快照重新建立棋盘、随机流、分配键和时钟。控制器在新代次核对状态投影后才发布父位置。
-
-只允许从这条已确认、未经后续推进的终局路径恢复。未知结果、失效材料或宿主退出时不能使用。分支身份和原失败记录仍然保留。配套验收见 [pvz-api 的 loss_restore.py](https://github.com/pvz-agent-lab/pvz-api/blob/main/tests/loss_restore.py)。
-
-## 在线 worker 的寿命
-
-`RPC` 模式由 Docker Engine 独立托管。控制端退出不会触发超时销毁。游戏线程完成已接收的有界命令后停在下一处安全边界，等下一条命令。每份回执都带进程实例标识、序号和请求 ID，控制端落盘前保留原始回执。重新接入时，私有文件通道的只读检查返回随机挑战值、实例、边界状态、活动分支、检查点句柄和最后完成的请求。检查本身不会消耗命令序号或推进游戏。
-
-正常结束在线局使用 `pvz session close`。仅停止控制端会保留容器及资源。一次性 ABA / BAB 测试仍在完成后退出，并保留原有的启动器超时清理。仅支持重新接入仍存活的原游戏进程，不支持把句柄迁移至新进程。
+本目录保留固定阵型与固定动作的 ABA / BAB 负载，用于检查原生保存与恢复。在线入口由 [pvz-api](https://github.com/pvz-agent-lab/pvz-api) 维护。本探针不提供 RPC 模式。
 
 ## 复跑
 
-从本仓库根目录在 WSL Linux 运行。依赖 Python 3、Git、Docker 和预先准备好的 `liangyi:local` 镜像。构建脚本使用 i686 MinGW GCC，worker 使用 Wine32、Xvfb、xdotool 和隔离用户档。每次选择不存在的输出目录。
+从本仓库根目录在 WSL Linux 运行。依赖 Python 3、Git、Docker 和预先准备好的 `pvz-worker-wine:local` 镜像。可设置 `PVZ_IMAGE` 指定其他标签。构建脚本使用 i686 MinGW GCC，worker 使用 Wine32、Xvfb、xdotool 和隔离用户档。每次选择不存在的输出目录。
 
 ```bash
 python3 -B tests/branch/run.py "$GAME_ZIP" build/sample-empty
@@ -26,7 +16,7 @@ python3 -B tests/branch/verify.py build/sample-cross
 python3 -B tests/branch/test_verify.py build/sample-cross
 ```
 
-启动器校验用户提供的英文 1.0.0.1051 压缩包及启动 EXE。旧 fork 说明中的离线镜像哈希与本机包装 EXE 不同。只跑不带镜像的 31 项离线检查；引擎载入后再用 `AIsRngLayoutValid` 核对实际布局。夹具使用已有 AvZ 工具及两仪测试的游戏线程入口，按名称编译用到的上游函数并在临时构建副本适配 GCC。没有运行完整 AvZ 脚本调度器。
+启动器校验用户提供的英文 1.0.0.1051 压缩包及启动 EXE。旧 fork 说明中的离线镜像哈希与本机包装 EXE 不同。启动时跑不带镜像的 31 项离线检查，引擎载入后再用 `AIsRngLayoutValid` 核对实际布局。夹具以 probe.cpp 为入口，与在线程序共用[低层编译目标](../../tools/en1051/README.md)，无需改写上游源码，也没有运行完整 AvZ 脚本调度器。
 
 ## 运行语义
 
