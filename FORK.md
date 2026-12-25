@@ -19,10 +19,12 @@
 | `25ac2ae` | 补全头文件依赖，修正大小写敏感系统的包含路径，涵盖 [injector](tools/injector/src) | 可拆分提交。分别用 LLVM-MinGW 与 i686 GCC 构建 |
 | `7bc85df`、`cc2feb7` | 旧探针曾包含在线 RPC。当前[固定探针](tests/branch/probe.cpp)只验证 ABA/BAB，[独立构建](tools/en1051/build.sh)输出通用对象和工具 | 保留在 fork。检查干净源码构建与两组实机对照 |
 
+| 旧实验 e0afc99 | [AAsm::CollectItem](src/avz_asm.cpp) 在游戏线程按有效物品指针调用 EN 1051 原生拾取 | 通用候选。以 pvz-api tests/pickup.py 检查同位置拾取、飞行到账与恢复 |
+
 ## 版本与回退
 
 - 历史发布 [pvz-api v0.3.1](https://github.com/pvz-agent-lab/pvz-api/releases/tag/v0.3.1) 的 `avz-source.tar.gz` 对应 `351c58dff7c03c8e69c7ce7bfcae7afec696eb15`。其中包含在线入口，与原主线 `5f02e73` 不同。
-- 本轮通用源码固定为 `cc2feb7b89025442ccb6d403a5e7e358c62705c7`，沿用上述发布版通用编译单元。开发中的拾取与种植查询扩展未纳入该版本。验收见[独立构建记录](tools/en1051/README.md)。
+- 此前通用源码固定为 `cc2feb7b89025442ccb6d403a5e7e358c62705c7`，沿用上述发布版通用编译单元。开发中的拾取与种植查询扩展未纳入该版本。验收见[独立构建记录](tools/en1051/README.md)。
 - 消费方锁定完整提交和来源摘要。升级前保留上一组源码、工具链、在线协议和镜像摘要。在独立游戏副本运行新旧对照，通过后再切换。失败时恢复上一整组版本，新开游戏。原实例的检查点不能跨进程沿用。
 
 ## 向上游贡献和同步
