@@ -4,6 +4,7 @@
 #include "avz_rng.h"
 #include <array>
 #include <memory>
+#include <cstdio>
 
 // At a controlled boundary only. Preserve control bits and clear masked
 // exception flags. Returns the pre-clear status for separate diagnostics.
@@ -50,6 +51,10 @@ public:
 
     // Single capture, multiple restores. Owns no native stream or Board pointer.
     [[nodiscard]] bool Capture();
+    // Private EN 1051 streams only. The owner verifies provenance, build
+    // and digest before import. No execution until Restore[AfterLoss].
+    [[nodiscard]] bool WriteSnapshot(std::FILE* out) const;
+    [[nodiscard]] bool ReadSnapshot(std::FILE* in);
     [[nodiscard]] bool Restore(ACheckpointAudit* audit = nullptr) const;
     // Only the game-thread owner that just observed PLAYING -> ZOMBIES_WON
     // may use this path, before the terminal board is replaced or advanced.

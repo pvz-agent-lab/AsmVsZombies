@@ -225,3 +225,62 @@ bool ALiveCheckpoint::RestoreState(bool afterLoss, ACheckpointAudit& audit) cons
     audit.stage = "verified";
     return true;
 }
+
+// Same-build little endian stream. No C++ object layout, owner pointers,
+// thread handles, padding or vector storage addresses in the envelope.
+namespace {
+constexpr uint32_t SnapshotFormat = 0x315a5650; // PVZ1
+template<class T>
+bool Field(std::FILE* f, T& value, bool writing) {
+    return writing ? std::fwrite(&value, sizeof(value), 1, f) == 1
+                   : std::fread(&value, sizeof(value), 1, f) == 1;
+}
+
+bool Transfer(std::FILE* f, auto& s, bool writing) {
+    auto io = [&](auto& field) { return Field(f, field, writing); };
+    uint32_t magic = SnapshotFormat;
+    uint32_t owners = s.audio.owners.size(), bytes = s.bytes.size();
+    auto& a = s.side;
+    auto& b = s.boundary;
+    if (!io(magic) || magic != SnapshotFormat || !io(bytes) || !bytes || bytes > 16*1024*1024 ||
+        !io(owners) || owners > bytes || !io(b.scene) || !io(b.tick) || !io(b.wave) ||
+        !io(b.sun) || !io(b.rounds) || !io(a.mt.words) || !io(a.mt.cursor) ||
+        !io(a.crt) || !io(a.mj) || !io(a.appUpdates) || !io(a.x87Control) ||
+        !io(a.mxcsr) || !io(a.poolKeys) || !io(s.audio.refs) || !io(s.header) ||
+        s.header[2] || s.header[3] || s.header[4] || a.mt.cursor > AMTRand::WORD_COUNT ||
+        (a.mxcsr & 0xffff0000u) || (a.mxcsr & 0x1f80u) != 0x1f80u ||
+        (a.x87Control & 0x3fu) != 0x3fu)
+        return false;
+    if (!writing) {
+        s.audio.owners.resize(owners);
+        s.bytes.resize(bytes);
+    }
+    for (auto& o : s.audio.owners) {
+        uint8_t playing = o.playing;
+        if (!io(o.id) || !io(o.type) || !io(playing) || playing > 1)
+            return false;
+        if (!writing) o.playing = playing != 0;
+    }
+    if (writing)
+        return std::fwrite(s.bytes.data(), 1, bytes, f) == bytes;
+    return std::fread(s.bytes.data(), 1, bytes, f) == bytes &&
+           std::fgetc(f) == EOF && std::feof(f) && !std::ferror(f);
+}
+}
+
+bool ALiveCheckpoint::WriteSnapshot(std::FILE* out) const {
+    return out && _snapshot && _thread == GetCurrentThreadId() && _owner == AGetPvzBase()
+        && Transfer(out, *_snapshot, true);
+}
+
+bool ALiveCheckpoint::ReadSnapshot(std::FILE* in) {
+    if (!in || _owner || _snapshot || !AIsRngLayoutValid() || !AGetMainObject())
+        return false;
+    auto snapshot = std::make_unique<Snapshot>();
+    if (!Transfer(in, *snapshot, false) || snapshot->boundary.scene != AGetMainObject()->Scene())
+        return false;
+    _owner = AGetPvzBase();
+    _thread = GetCurrentThreadId();
+    _snapshot = std::move(snapshot);
+    return true;
+}
