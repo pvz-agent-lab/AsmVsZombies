@@ -1,25 +1,12 @@
 // i686, no game needed. Exercise real FP registers under the worker's Wine.
-#include "avz_capture.h"
+#include "avz_draw.h"
 #include <cstdio>
 
 static void setFp(uint16_t control, uint32_t csr) {
     asm volatile("fnclex; fldcw %0; ldmxcsr %1" : : "m"(control), "m"(csr) : "memory");
 }
 
-static bool checkLayers() {
-    for (int mask = 0; mask < 8; ++mask) {
-        AFightDrawOptions options{bool(mask & 1), bool(mask & 2), bool(mask & 4)};
-        for (int type = 0; type < 20; ++type) {
-            const bool expected = (type >= 1 && type <= 3 && (mask & 2))
-                || (type >= 4 && type <= 6 && (mask & 4));
-            if (options.HideItem(type) != expected) return false;
-        }
-    }
-    return true;
-}
-
 int main() {
-    if (!checkLayers()) return 2;
     uint16_t oldControl;
     uint32_t oldCsr;
     asm volatile("fnstcw %0; stmxcsr %1" : "=m"(oldControl), "=m"(oldCsr));

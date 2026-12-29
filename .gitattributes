@@ -3,7 +3,7 @@
 /tests/branch/*.cpp text eol=lf
 /tests/branch/*.inc text eol=lf
 /inc/avz_branch.h text eol=lf
-/inc/avz_capture.h text eol=lf
+/inc/avz_draw.h text eol=lf
 /src/avz_branch.cpp text eol=lf
 /tools/en1051/*.sh text eol=lf
 /tools/en1051/*.cpp text eol=lf

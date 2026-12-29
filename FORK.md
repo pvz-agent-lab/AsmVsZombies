@@ -14,7 +14,7 @@
 
 | 变化与来源 | 目的和位置 | 验证与上游处理 |
 | --- | --- | --- |
-| PVZ-22、#3 | [受控绘制](inc/avz_capture.h) 核对目标时钟，规范化主循环返回后的浮点边界，在绘制期可选隐藏雾和拾取物 | 保留在 fork，尚未提交上游。运行[浮点正反例](tests/branch/capture_fp.cpp)和独立录像桥的三组同起点对照 |
+| PVZ-22、#3 | [游戏线程绘制回执](inc/avz_draw.h) 确认原绘制调用成功，核对棋盘与目标时钟，规范化主循环返回后的浮点边界 | 通用候选，尚未提交上游。运行[浮点正反例](tests/branch/capture_fp.cpp)和三组同起点对照。调度、显示选项和像素读取由调用方提供 |
 | `37e1eea`、`e266e18` | [随机流](inc/avz_rng.h)和 App 时钟，保留版本布局校验 | 通用候选。运行[离线自检](tools/en1051/selfcheck.cpp)和实机推进 |
 | `c49e521`、`25ac2ae` | [受控推进和恢复](src/avz_branch.cpp)，分离[版本字段及音效恢复](src/avz_checkpoint_1051.cpp)，[脚本读写档](src/avz_asm_script.cpp)保留原有调度语义 | 分功能评审。运行普通脚本构建、[ABA/BAB](tests/branch/README.md)和[恢复核对](tools/en1051/checkpoint-1051.md) |
 | `25ac2ae` | 补全头文件依赖，修正大小写敏感系统的包含路径，涵盖 [injector](tools/injector/src) | 可拆分提交。分别用 LLVM-MinGW 与 i686 GCC 构建 |
