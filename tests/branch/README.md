@@ -4,6 +4,14 @@
 
 本目录保留固定阵型与固定动作的 ABA / BAB 负载，用于检查原生保存与恢复。在线入口由 [pvz-api](https://github.com/pvz-agent-lab/pvz-api) 维护。本探针不提供 RPC 模式。
 
+## 离线绘制边界
+
+可选的 `inc/avz_capture.h` 仅用于 EN 1051 的独占游戏线程。普通推进无需安装绘制回调。调用方从更新入口运行 `AControlledDraw::Start`，活动期间在后续入口调用 `Resume`，不重复执行游戏更新。工作纤程继承引擎 CRT 的起始值，`Present` 等原始绘制成功并返回更新入口后核对棋盘与时钟。返回和客户区复制后均用 `AFinishFightFp` 先记录原始异常位，再执行 masked-clear-v1 清理和严格控制位校验。失败后丢弃本次隔离实例。
+
+`AFightDrawOptions` 默认不改变画面。仅在绘制调用期间暂存雾场的 9×7 个透明度值和选中物品的可见标记。绘制返回时恢复，期间不推进游戏或拾取物品。钱币和钻石为类型 1–3，阳光为 4–6，其他物品和 HUD 不受影响。只在 Windows 客户区为 800×600 且无其他绘制钩子的 Wine/GDI 后端验证。其他渲染后端可能需要额外的呈现同步。
+
+独立回归 `tests/branch/capture_fp.cpp` 用 i686 MinGW 编译，链接 EN 1051 的四个对象和 gdi32，随后在隔离 Wine 前缀运行。覆盖屏蔽后的 inexact、重复清理、精度、舍入、异常屏蔽、FTZ、DAZ 和八种显示组合。跨仓实机对照见 pvz-api 的 `video_recorder/README.md`。
+
 ## 复跑
 
 从本仓库根目录在 WSL Linux 运行。依赖 Python 3、Git、Docker 和预先准备好的 `pvz-worker-wine:local` 镜像。可设置 `PVZ_IMAGE` 指定其他标签。构建脚本使用 i686 MinGW GCC，worker 使用 Wine32、Xvfb、xdotool 和隔离用户档。每次选择不存在的输出目录。
