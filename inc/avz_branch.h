@@ -25,6 +25,8 @@ struct AFightSideState {
     uint32_t mxcsr;
     // Board's six DataArray allocation keys, then the reanimation key.
     std::array<uint32_t, 7> poolKeys {};
+    // Particle systems, emitters, particles, trails and attachments.
+    std::array<uint32_t, 5> effectKeys {};
 
     static AFightSideState Read();
     [[nodiscard]] bool Restore() const;

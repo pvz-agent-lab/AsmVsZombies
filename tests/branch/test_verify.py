@@ -36,6 +36,14 @@ class RealTraceTests(unittest.TestCase):
         with self.assertRaisesRegex(Mismatch, r'parent.poolKeys\[0\]'):
             equal(row,other,'parent')
 
+    def test_wrong_effect_generation(self):
+        row = self.rows[0]
+        keys = row['effectKeys']
+        with self.assertRaisesRegex(Mismatch, r'parent.effectKeys\[0\]'):
+            equal(row, dict(row, effectKeys=[keys[0] ^ 1, *keys[1:]]), 'parent')
+        with self.assertRaisesRegex(Mismatch, 'incomplete effect keys'):
+            self.check_rows([dict(row, effectKeys=keys[:-1]), *self.rows[1:]])
+
     def test_corrupt_rng_word(self):
         word=self.rows[-1]['mt']
         other=word[:-8]+f'{int(word[-8:],16)^1:08x}'

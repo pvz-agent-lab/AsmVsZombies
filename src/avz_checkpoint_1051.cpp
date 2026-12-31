@@ -19,6 +19,19 @@ std::array<uint32_t*, 7> PoolKeys() {
         &anim->MRef<uint32_t>(0x14)};
 }
 
+// EffectSystem belongs to the App. A new Board reuses its holders and can
+// allocate effects during load. A stale Plant particle ID can then resolve
+// to an unrelated live system if the receiver supplies the next generation.
+std::array<uint32_t*, 5> EffectKeys() {
+    auto* effects = AGetPvzBase()->AnimationMain();
+    auto* particles = effects->MPtr(0x0);
+    // Three consecutive 0x1c-byte DataArrays in the particle holder.
+    // Trail and attachment holders each start with their own DataArray.
+    return {&particles->MRef<uint32_t>(0x14), &particles->MRef<uint32_t>(0x30),
+        &particles->MRef<uint32_t>(0x4c), &effects->MRef<uint32_t>(0x4, 0x14),
+        &effects->MRef<uint32_t>(0xc, 0x14)};
+}
+
 // The board stream and App's sound manager have different lifetimes.
 // Jack and Digger use a per-zombie ownership bit. Dancers share a channel.
 constexpr int Channels[] = {AAsm::JACK_MUSIC_IDX, AAsm::DIGGER_MUSIC_IDX, AAsm::MJ_MUSIC_IDX};
@@ -116,6 +129,9 @@ AFightSideState AFightSideState::Read() {
     auto keys = PoolKeys();
     for (std::size_t i = 0; i < keys.size(); ++i)
         s.poolKeys[i] = *keys[i];
+    auto effects = EffectKeys();
+    for (std::size_t i = 0; i < effects.size(); ++i)
+        s.effectKeys[i] = *effects[i];
     return s;
 }
 
@@ -127,6 +143,9 @@ bool AFightSideState::Restore() const {
     auto keys = PoolKeys();
     for (std::size_t i = 0; i < keys.size(); ++i)
         *keys[i] = poolKeys[i];
+    auto effects = EffectKeys();
+    for (std::size_t i = 0; i < effects.size(); ++i)
+        *effects[i] = effectKeys[i];
     if (AWriteEngineCrtRand(crt) != crt || app->WriteMjClock(mj) != mj
         || app->WriteAppUpdateCount(appUpdates) != appUpdates)
         return false;
@@ -209,7 +228,8 @@ bool ALiveCheckpoint::RestoreState(bool afterLoss, ACheckpointAudit& audit) cons
     const auto loaded = AFightSideState::Read();
     audit.rngChanged = loaded.mt != snapshot.side.mt || loaded.crt != snapshot.side.crt;
     audit.clocksChanged = loaded.mj != snapshot.side.mj || loaded.appUpdates != snapshot.side.appUpdates;
-    audit.poolsChanged = loaded.poolKeys != snapshot.side.poolKeys;
+    audit.poolsChanged = loaded.poolKeys != snapshot.side.poolKeys
+        || loaded.effectKeys != snapshot.side.effectKeys;
     audit.fpChanged = loaded.x87Control != snapshot.side.x87Control || loaded.mxcsr != snapshot.side.mxcsr;
     if (!snapshot.audio.Reconcile(board, audit))
         return false;
@@ -261,6 +281,15 @@ bool Transfer(std::FILE* f, auto& s, bool writing) {
             return false;
         if (!writing) o.playing = playing != 0;
     }
+    // Mandatory same-build extension after the variable-length owners.
+    // Never infer generations from live IDs or fall back to receiver state.
+    constexpr uint32_t EffectFormat = 0x31305846; // FX01
+    uint32_t effects = EffectFormat;
+    if (!io(effects) || effects != EffectFormat || !io(a.effectKeys))
+        return false;
+    for (auto key : a.effectKeys)
+        if (!key || key > 0xffff)
+            return false;
     if (writing)
         return std::fwrite(s.bytes.data(), 1, bytes, f) == bytes;
     return std::fread(s.bytes.data(), 1, bytes, f) == bytes &&
