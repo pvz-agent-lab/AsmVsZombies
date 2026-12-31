@@ -78,6 +78,9 @@ def validate(rows, kind, count, label, actions):
         require(row['tick']==first['tick']+n and row['mj']==first['mj']+n, where + ': update count')
         require(len(row['mt'])==624*8 and 0<=row['cursor']<=624 and len(row['poolKeys'])==7,
                 where + ': incomplete auxiliary state')
+        require(len(row.get('effectKeys', [])) == 5
+                and all(type(k) is int and 0 < k <= 0xffff for k in row['effectKeys']),
+                where + ': incomplete effect keys')
         require(len(row['cards'])==10 and all(len(item)==size for field,size in lengths.items()
                                                for item in row[field]), where + ': bad entity row')
     require(any(r['cursor']!=first['cursor'] or r['mt']!=first['mt'] for r in rows)

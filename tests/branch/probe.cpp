@@ -78,6 +78,9 @@ void record(FILE* f, int n, const char* event) {
     std::fputs(R"(","poolKeys":[)",f);
     for (unsigned i=0;i<s.poolKeys.size();i++)
         std::fprintf(f,"%s%u",i?",":"",s.poolKeys[i]);
+    std::fputs(R"(],"effectKeys":[)",f);
+    for (unsigned i=0;i<s.effectKeys.size();i++)
+        std::fprintf(f,"%s%u",i?",":"",s.effectKeys[i]);
     std::fputs(R"(],"cards":[)", f);
     for (int i=0; i<10; ++i) {
         auto& c = b->SeedArray()[i];
