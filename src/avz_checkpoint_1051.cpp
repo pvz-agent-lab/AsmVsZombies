@@ -1,11 +1,64 @@
 #include "avz_branch.h"
 #include "avz_foley_1051.h"
+#include "avz_slots_1051.h"
 #include <cstring>
 #include <vector>
 
 namespace {
 using avz::en1051::LoopReferences;
 using avz::en1051::PlayingSong;
+
+namespace slots = avz::en1051::slots;
+
+// Read only this instance's anchors. Neither the serialized dictionary nor a
+// stale parent pointer is ever used as an address to read from.
+bool LocalRoots(slots::Roots& roots) {
+    auto* app = AGetPvzBase();
+    auto* holder = app->AnimationMain()->MPtr(0);
+    const auto* table = AMPtr<uint32_t>(0x6a9ec0 + 0x4c); // SyncParticleDef
+    if (!table || !holder)
+        return false;
+    roots[slots::App] = reinterpret_cast<uintptr_t>(app);
+    roots[slots::Board] = reinterpret_cast<uintptr_t>(AGetMainObject());
+    roots[slots::Holder] = reinterpret_cast<uintptr_t>(holder);
+    roots[slots::Systems] = holder->MRef<uint32_t>(0);
+    roots[slots::Emitters] = holder->MRef<uint32_t>(0x1c);
+    roots[slots::Definitions] = reinterpret_cast<uintptr_t>(table);
+    for (size_t i = 0; i < std::size(slots::Counts); ++i) {
+        if (table[2*i+1] != slots::Counts[i])
+            return false;
+        roots[slots::Arrays+i] = table[2*i];
+    }
+    return true;
+}
+
+// Check the native result, including every byte of the relocated free
+// records. Occupied payloads are fixed by SyncBoard/FixBoardAfterLoad.
+bool CheckSlots(const std::vector<uint8_t>& scratch) {
+    auto* board = AGetMainObject();
+    auto* holder = AGetPvzBase()->AnimationMain()->MPtr(0);
+    const uint8_t* p = scratch.data()+4+0x564c; // preflighted by slots::Bind
+    for (int k = 0; k < 9; ++k) {
+        auto* pool = k < 6 ? board->MVal(0x90+k*0x1c) : holder->MVal((k-6)*0x1c);
+        uint32_t n = slots::Read(p+4), size = slots::Read(p+12);
+        if (pool->MRef<uint32_t>(4) != n || pool->MRef<uint32_t>(12) != slots::Read(p)
+            || pool->MRef<uint32_t>(16) != slots::Read(p+8))
+            return false;
+        p += 16;
+        auto* data = pool->MPtr<uint8_t>(0);
+        uint32_t stride = n ? size/n : 0;
+        for (uint32_t i = 0; i < n; ++i) {
+            auto* row = p+i*stride;
+            auto* local = data+i*stride;
+            uint32_t off = stride-(k == 3 ? 8 : 4);
+            uint32_t id = slots::Read(row+off);
+            if (slots::Read(local+off) != id || (!(id >> 16) && std::memcmp(local, row, stride)))
+                return false;
+        }
+        p += size;
+    }
+    return true;
+}
 
 // EN 1051 serializes occupied records and free-list indices but omits
 // the next generation for newly allocated IDs. Preserve it independently.
@@ -158,6 +211,7 @@ struct ALiveCheckpoint::Snapshot {
     Boundary boundary;
     AFightSideState side;
     Audio audio;
+    slots::Roots roots {};
     std::array<uint32_t, 9> header {};
     std::vector<uint8_t> bytes;
 };
@@ -202,6 +256,8 @@ bool ALiveCheckpoint::CaptureState(AMainObject* board) {
         || Boundary::Read(board) != savedState->boundary || Audio::Read(board) != savedState->audio
         || AFightSideState::Read() != savedState->side)
         return false;
+    if (!LocalRoots(savedState->roots) || !slots::Bind(savedState->bytes, savedState->roots))
+        return false;
     _snapshot = std::move(savedState);
     return true;
 }
@@ -220,7 +276,15 @@ bool ALiveCheckpoint::RestoreState(bool afterLoss, ACheckpointAudit& audit) cons
         _owner->GameUi() = AAsm::PLAYING;
     audit.stage = "board";
     AAsm::MakeNewBoard();
+    audit.stage = "slot_bindings";
+    slots::Roots local;
+    if (!LocalRoots(local) || !slots::Bind(scratch, snapshot.roots, &local))
+        return false;
+    audit.stage = "board";
     AAsm::ReadBoardStream(stream.data());
+    slots::Roots check;
+    if (!LocalRoots(check) || check != local || !CheckSlots(scratch))
+        return false;
     auto* board = AGetMainObject();
     if (!board || AGetPvzBase() != _owner || _owner->GameUi() != AAsm::PLAYING || board->GamePaused()
         || Boundary::Read(board) != snapshot.boundary)
@@ -246,8 +310,8 @@ bool ALiveCheckpoint::RestoreState(bool afterLoss, ACheckpointAudit& audit) cons
     return true;
 }
 
-// Same-build little endian stream. No C++ object layout, owner pointers,
-// thread handles, padding or vector storage addresses in the envelope.
+// Same-build little endian stream. RF01 carries private relocation bases,
+// never loadable handles, C++ object layout, padding or vector storage.
 namespace {
 constexpr uint32_t SnapshotFormat = 0x315a5650; // PVZ1
 template<class T>
@@ -290,6 +354,12 @@ bool Transfer(std::FILE* f, auto& s, bool writing) {
     for (auto key : a.effectKeys)
         if (!key || key > 0xffff)
             return false;
+    // Required even for a root with no live particle systems. Source values
+    // are opaque evidence, never the destination of a memory access.
+    constexpr uint32_t ReferenceFormat = 0x31304652; // RF01
+    uint32_t references = ReferenceFormat;
+    if (!io(references) || references != ReferenceFormat || !io(s.roots))
+        return false;
     if (writing)
         return std::fwrite(s.bytes.data(), 1, bytes, f) == bytes;
     return std::fread(s.bytes.data(), 1, bytes, f) == bytes &&
@@ -306,7 +376,8 @@ bool ALiveCheckpoint::ReadSnapshot(std::FILE* in) {
     if (!in || _owner || _snapshot || !AIsRngLayoutValid() || !AGetMainObject())
         return false;
     auto snapshot = std::make_unique<Snapshot>();
-    if (!Transfer(in, *snapshot, false) || snapshot->boundary.scene != AGetMainObject()->Scene())
+    if (!Transfer(in, *snapshot, false) || !slots::Bind(snapshot->bytes, snapshot->roots)
+        || snapshot->boundary.scene != AGetMainObject()->Scene())
         return false;
     _owner = AGetPvzBase();
     _thread = GetCurrentThreadId();
