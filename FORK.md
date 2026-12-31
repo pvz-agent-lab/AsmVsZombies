@@ -18,7 +18,7 @@
 | `c49e521`、`25ac2ae` | [受控推进和恢复](src/avz_branch.cpp)，分离[版本字段及音效恢复](src/avz_checkpoint_1051.cpp)，[脚本读写档](src/avz_asm_script.cpp)保留原有调度语义 | 分功能评审。运行普通脚本构建、[ABA/BAB](tests/branch/README.md)和[恢复核对](tools/en1051/checkpoint-1051.md) |
 | `25ac2ae` | 补全头文件依赖，修正大小写敏感系统的包含路径，涵盖 [injector](tools/injector/src) | 可拆分提交。分别用 LLVM-MinGW 与 i686 GCC 构建 |
 | `7bc85df`、`cc2feb7` | 旧探针曾包含在线 RPC。当前[固定探针](tests/branch/probe.cpp)只验证 ABA/BAB，[独立构建](tools/en1051/build.sh)输出通用对象和工具 | 保留在 fork。检查干净源码构建与两组实机对照 |
-
+| RF01 空槽恢复 | [预检与重绑](src/avz_slots_1051.h)在原版读档前校验来源引用、空链与强边，仅重绑临时副本中的空槽，避免跨进程残留旧引用 | [同构建私有流](tools/en1051/checkpoint-1051.md)与旧版不互读。用 pvz-api 的 tests/native_slots.py 和 tests/run_slot_preflight.sh 验证同父恢复、复用及错误引用。尚未提交上游 |
 | 旧实验 e0afc99 | [AAsm::CollectItem](src/avz_asm.cpp) 在游戏线程按有效物品指针调用 EN 1051 原生拾取 | 通用候选。以 pvz-api tests/pickup.py 检查同位置拾取、飞行到账与恢复 |
 
 ## 版本与回退
